@@ -18,9 +18,9 @@ const canvas=document.getElementById('unity-canvas');
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
  document.getElementById('status').textContent='読み込み中…';
- const loader=document.createElement('script');loader.src='Build/cde2b83698954362b2558141a67dd49d.loader.js';
+ const loader=document.createElement('script');loader.src='Build/b2afb78ed6894d7f96ee5f39f4723a67.loader.js';
  loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/cde2b83698954362b2558141a67dd49d.data.unityweb',frameworkUrl:'Build/cde2b83698954362b2558141a67dd49d.framework.js.unityweb',codeUrl:'Build/cde2b83698954362b2558141a67dd49d.wasm.unityweb',
+  dataUrl:'Build/b2afb78ed6894d7f96ee5f39f4723a67.data.unityweb',frameworkUrl:'Build/b2afb78ed6894d7f96ee5f39f4723a67.framework.js.unityweb',codeUrl:'Build/b2afb78ed6894d7f96ee5f39f4723a67.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
   devicePixelRatio:1,autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
