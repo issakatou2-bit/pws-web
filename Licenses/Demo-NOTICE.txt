@@ -1,5 +1,5 @@
 PatchWorkSecure ブラウザ体験版（開発中の版）
-私的VoiceTestは同梱しません。BGMは未収録（体験版の書き出しで曲の参照を外している）。
+私的VoiceTestは同梱しません。BGMは14本。Gemini と Stable Audio 3 で作った曲を開発者が選び、音量とループをそろえた。
 公開Irodori音声の利用条件は同梱NOTICEとGemma/MITの写しを参照。
 書体はZen Kaku Gothic New / M PLUS Rounded 1c / Klee One（同梱OFL）。
 イラストは開発者が生成・選定・加工。効果音はStable Audio 3と自作合成音。

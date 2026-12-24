@@ -1,33 +1,46 @@
 <!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PatchWorkSecure 体験版</title>
-<meta name="description" content="情シスとして会社の平穏な日常を守るセキュリティのゲーム。ブラウザで1年目の4月〜6月を遊べる体験版です。">
-<meta property="og:title" content="PatchWorkSecure 体験版"><meta property="og:description" content="情シスとして会社の平穏な日常を守るセキュリティのゲーム。ブラウザで1年目の4月〜6月を遊べます。">
+<meta name="description" content="社内のIT担当になって、会社のいつもの一日を守るゲーム。ブラウザで1年目の4月〜6月を遊べる体験版です。">
+<meta property="og:title" content="PatchWorkSecure 体験版"><meta property="og:description" content="社内のIT担当になって、会社のいつもの一日を守るゲーム。ブラウザで1年目の4月〜6月を遊べます。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://pws.collespo.com/"><meta property="og:image" content="https://pws.collespo.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 html,body{margin:0;width:100%;height:100%;background:#172134;overflow:hidden;font-family:system-ui,sans-serif;color:white}
 #frame{position:absolute;inset:0;margin:auto;width:min(100vw,177.7778vh);height:min(100vh,56.25vw)}
 canvas{width:100%;height:100%;display:block;outline:none}#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#172134;gap:18px}
-button{font:inherit;font-size:20px;padding:18px 36px;border:0;border-radius:16px;background:#f56691;color:white;cursor:pointer}progress{width:280px;accent-color:#f56691}#notes{font-size:14px;line-height:1.7;color:#c9d3e6;max-width:560px}#notes a{color:#ffb3c8}#error{max-width:580px;white-space:pre-wrap}
+button{font:inherit;font-size:20px;padding:18px 36px;border:0;border-radius:16px;background:#f56691;color:white;cursor:pointer}progress{width:280px;accent-color:#f56691;justify-self:center}#notes{font-size:14px;line-height:1.7;color:#c9d3e6;max-width:560px}#notes a{color:#ffb3c8}#error{max-width:580px;white-space:pre-wrap}
 </style></head>
-<body><main id="frame"><canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="PatchWorkSecure ブラウザ体験版"></canvas>
-<div id="loading"><h1>PatchWorkSecure 体験版</h1><div>1年目の4月〜6月 / BGMなし</div><button id="start">クリックして読み込む</button><progress id="progress" max="1" value="0" hidden></progress><div id="status">声と効果音はクリック後に再生します</div><div id="notes">開発中の体験版です。パソコンのブラウザ向けで、最初に約85MBを読み込みます。<br>遊んだ記録は端末の中だけに残り、外へ送りません。解析や広告の仕組みも入れていません。<br><a href="Licenses/Demo-NOTICE.txt" target="_blank">素材とライセンス</a></div><div id="error" role="alert"></div></div></main>
+<body><main id="frame"><canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="PatchWorkSecure"></canvas>
+<div id="loading"><h1 data-t="title">PatchWorkSecure 体験版</h1><div data-t="scope">1年目の4月〜6月</div><button id="start" data-t="start">クリックして読み込む</button><progress id="progress" max="1" value="0" hidden></progress><div id="status" data-t="sound">音はクリックした後に出ます</div><div id="notes"><span data-t="about">開発中の体験版です。パソコンのブラウザ向けで、最初に約85MBを読み込みます。</span><br><span data-t="privacy">遊んだ記録は端末の中だけに残り、外へ送りません。解析や広告の仕組みも入れていません。</span><br><a href="Licenses/Demo-NOTICE.txt" target="_blank" rel="noopener" data-t="license">素材とライセンス</a></div><div id="error" role="alert"></div></div></main>
 <script>
-const canvas=document.getElementById('unity-canvas');
+// ゲームの中と同じ決まり：日本語のブラウザは日本語、それ以外は英語で出す。
+const ja=(navigator.language||'ja').toLowerCase().startsWith('ja');
+const words=ja?{loading:'読み込み中…',failed:'読み込めませんでした',retry:'ゲームのファイルを読み込めませんでした。ページを開き直してください。'}:{
+ title:'PatchWorkSecure Demo',scope:'April to June of the first year',start:'Click to load',sound:'Sound starts after you click',
+ about:'A demo of a game in development, made for desktop browsers. It loads about 85 MB first.',privacy:'Your play record stays on this device and is never sent. No analytics or ads.',license:'Assets and licenses (Japanese)',
+ loading:'Loading…',failed:'Could not load the game',retry:'The game files could not be loaded. Please reload the page.'};
+if(!ja){document.documentElement.lang='en';document.title=words.title;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=words[e.dataset.t];});}
+// Unity のブラウザ版は音を 44,100Hz と決め打ちするので、出口が 48,000Hz の PC では曲・効果音・声が約9%速く高く鳴る。出口を 44,100Hz に指定してそろえる。
+const BrowserAudio=window.AudioContext||window.webkitAudioContext;
+if(BrowserAudio){
+ window.AudioContext=function(options){try{return new BrowserAudio(Object.assign({sampleRate:44100},options));}catch(_){return new BrowserAudio(options);}};
+ window.AudioContext.prototype=BrowserAudio.prototype;
+}
+const canvas=document.getElementById('unity-canvas'),statusLine=document.getElementById('status'),errorLine=document.getElementById('error');
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
- document.getElementById('status').textContent='読み込み中…';
- const loader=document.createElement('script');loader.src='Build/b2afb78ed6894d7f96ee5f39f4723a67.loader.js';
+ statusLine.textContent=words.loading;
+ const loader=document.createElement('script');loader.src='Build/41592629c82a4d52a146c09a873453f4.loader.js';
  loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/b2afb78ed6894d7f96ee5f39f4723a67.data.unityweb',frameworkUrl:'Build/b2afb78ed6894d7f96ee5f39f4723a67.framework.js.unityweb',codeUrl:'Build/b2afb78ed6894d7f96ee5f39f4723a67.wasm.unityweb',
+  dataUrl:'Build/41592629c82a4d52a146c09a873453f4.data.unityweb',frameworkUrl:'Build/41592629c82a4d52a146c09a873453f4.framework.js.unityweb',codeUrl:'Build/41592629c82a4d52a146c09a873453f4.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
   devicePixelRatio:1,autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
   document.getElementById('loading').hidden=true;document.getElementById('loading').style.display='none';canvas.focus();
   window.addEventListener('pointerdown',()=>{canvas.focus();}, {passive:true});
- }).catch(e=>{document.getElementById('status').textContent='読み込めませんでした';document.getElementById('error').textContent=String(e);});
- loader.onerror=()=>document.getElementById('error').textContent='書き出しのファイルを読み込めません。ローカルサーバーから開いてください。';
+ }).catch(e=>{statusLine.textContent=words.failed;errorLine.textContent=String(e);});
+ loader.onerror=()=>{statusLine.textContent=words.failed;errorLine.textContent=words.retry;};
  document.body.appendChild(loader);
 });
 </script></body></html>
