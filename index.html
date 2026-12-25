@@ -21,19 +21,13 @@ const words=ja?{loading:'読み込み中…',failed:'読み込めませんでし
  about:'A demo of a game in development, made for desktop browsers. It loads about 85 MB first.',privacy:'Your play record stays on this device and is never sent. No analytics or ads.',license:'Assets and licenses (Japanese)',
  loading:'Loading…',failed:'Could not load the game',retry:'The game files could not be loaded. Please reload the page.'};
 if(!ja){document.documentElement.lang='en';document.title=words.title;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=words[e.dataset.t];});}
-// Unity のブラウザ版は音を 44,100Hz と決め打ちするので、出口が 48,000Hz の PC では曲・効果音・声が約9%速く高く鳴る。出口を 44,100Hz に指定してそろえる。
-const BrowserAudio=window.AudioContext||window.webkitAudioContext;
-if(BrowserAudio){
- window.AudioContext=function(options){try{return new BrowserAudio(Object.assign({sampleRate:44100},options));}catch(_){return new BrowserAudio(options);}};
- window.AudioContext.prototype=BrowserAudio.prototype;
-}
 const canvas=document.getElementById('unity-canvas'),statusLine=document.getElementById('status'),errorLine=document.getElementById('error');
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
  statusLine.textContent=words.loading;
- const loader=document.createElement('script');loader.src='Build/41592629c82a4d52a146c09a873453f4.loader.js';
+ const loader=document.createElement('script');loader.src='Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.loader.js';
  loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/41592629c82a4d52a146c09a873453f4.data.unityweb',frameworkUrl:'Build/41592629c82a4d52a146c09a873453f4.framework.js.unityweb',codeUrl:'Build/41592629c82a4d52a146c09a873453f4.wasm.unityweb',
+  dataUrl:'Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.data.unityweb',frameworkUrl:'Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.framework.js.unityweb',codeUrl:'Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
   devicePixelRatio:1,autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
