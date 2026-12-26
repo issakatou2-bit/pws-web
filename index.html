@@ -25,9 +25,9 @@ const canvas=document.getElementById('unity-canvas'),statusLine=document.getElem
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
  statusLine.textContent=words.loading;
- const loader=document.createElement('script');loader.src='Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.loader.js';
+ const loader=document.createElement('script');loader.src='Build/45b4ef68fe18402da5f77df051181778.loader.js';
  loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.data.unityweb',frameworkUrl:'Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.framework.js.unityweb',codeUrl:'Build/ef5b7efe8aa54f4fbf4c19ed04b510c0.wasm.unityweb',
+  dataUrl:'Build/45b4ef68fe18402da5f77df051181778.data.unityweb',frameworkUrl:'Build/45b4ef68fe18402da5f77df051181778.framework.js.unityweb',codeUrl:'Build/45b4ef68fe18402da5f77df051181778.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
   devicePixelRatio:1,autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
