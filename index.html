@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PatchWorkSecure 体験版</title>
-<meta name="description" content="社内のIT担当になって、会社のいつもの一日を守るゲーム。ブラウザで1年目の4月〜6月を遊べる体験版です。">
-<meta property="og:title" content="PatchWorkSecure 体験版"><meta property="og:description" content="社内のIT担当になって、会社のいつもの一日を守るゲーム。ブラウザで1年目の4月〜6月を遊べます。">
+<meta name="description" content="広く止めるか、仕事を続けるか。社内のIT担当として、会社の3か月を守りきるゲーム。ブラウザで1年目の4月〜6月を遊べる体験版です。">
+<meta property="og:title" content="PatchWorkSecure 体験版"><meta property="og:description" content="広く止めるか、仕事を続けるか。社内のIT担当として、会社の3か月を守りきるゲーム。ブラウザで1年目の4月〜6月を遊べます。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://issakatou2-bit.github.io/pws-web/"><meta property="og:image" content="https://issakatou2-bit.github.io/pws-web/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -25,9 +25,9 @@ const canvas=document.getElementById('unity-canvas'),statusLine=document.getElem
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
  statusLine.textContent=words.loading;
- const loader=document.createElement('script');loader.src='Build/45b4ef68fe18402da5f77df051181778.loader.js';
+ const loader=document.createElement('script');loader.src='Build/3204833aa5cc40c68c263a05fa9ebcbf.loader.js';
  loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/45b4ef68fe18402da5f77df051181778.data.unityweb',frameworkUrl:'Build/45b4ef68fe18402da5f77df051181778.framework.js.unityweb',codeUrl:'Build/45b4ef68fe18402da5f77df051181778.wasm.unityweb',
+  dataUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.data.unityweb',frameworkUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.framework.js.unityweb',codeUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
   devicePixelRatio:1,autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
