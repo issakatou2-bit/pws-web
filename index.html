@@ -22,6 +22,8 @@ const words=ja?{loading:'読み込み中…',failed:'読み込めませんでし
  loading:'Loading…',failed:'Could not load the game',retry:'The game files could not be loaded. Please reload the page.'};
 if(!ja){document.documentElement.lang='en';document.title=words.title;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=words[e.dataset.t];});}
 const canvas=document.getElementById('unity-canvas'),statusLine=document.getElementById('status'),errorLine=document.getElementById('error');
+// 画面の細かさに合わせて描く（1に固定すると、スマホと表示を拡大したPCで字がぼやける）。横は1920までに抑え、1より粗くはしない。
+const sharpness=()=>Math.max(1,Math.min(window.devicePixelRatio||1,2,1920/canvas.clientWidth));
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
  statusLine.textContent=words.loading;
@@ -29,8 +31,9 @@ document.getElementById('start').addEventListener('click',function(){
  loader.onload=()=>createUnityInstance(canvas,{
   dataUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.data.unityweb',frameworkUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.framework.js.unityweb',codeUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
-  devicePixelRatio:1,autoSyncPersistentDataPath:true
+  devicePixelRatio:sharpness(),autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
+  const fit=()=>{instance.Module.devicePixelRatio=sharpness();};fit();window.addEventListener('resize',fit);
   document.getElementById('loading').hidden=true;document.getElementById('loading').style.display='none';canvas.focus();
   window.addEventListener('pointerdown',()=>{canvas.focus();}, {passive:true});
  }).catch(e=>{statusLine.textContent=words.failed;errorLine.textContent=String(e);});
