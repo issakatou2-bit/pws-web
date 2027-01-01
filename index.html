@@ -10,34 +10,41 @@ html,body{margin:0;width:100%;height:100%;background:#172134;overflow:hidden;fon
 #frame{position:absolute;inset:0;margin:auto;width:min(100vw,177.7778vh);height:min(100vh,56.25vw)}
 canvas{width:100%;height:100%;display:block;outline:none}#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#172134;gap:18px}
 button{font:inherit;font-size:20px;padding:18px 36px;border:0;border-radius:16px;background:#f56691;color:white;cursor:pointer}progress{width:280px;accent-color:#f56691;justify-self:center}#notes{font-size:14px;line-height:1.7;color:#c9d3e6;max-width:560px}#notes a{color:#ffb3c8}#error{max-width:580px;white-space:pre-wrap}
+/* 縦に持ったスマホでは絵が画面の4分の1になるので、空いた下側で横向きを勧める。 */
+#turn{display:none;position:absolute;left:0;right:0;top:calc(50% + max(28.125vw + 20px,230px));margin:0;padding:0 24px;text-align:center;font-size:15px;line-height:1.6}
+@media (orientation:portrait) and (pointer:coarse){#turn{display:block}#loading{padding:0 20px}h1{font-size:26px;word-break:keep-all}}
 </style></head>
 <body><main id="frame"><canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="PatchWorkSecure"></canvas>
 <div id="loading"><h1 data-t="title">PatchWorkSecure 体験版</h1><div data-t="scope">1年目の4月〜6月</div><button id="start" data-t="start">クリックして読み込む</button><progress id="progress" max="1" value="0" hidden></progress><div id="status" data-t="sound">音はクリックした後に出ます</div><div id="notes"><span data-t="about">開発中の体験版です。パソコンのブラウザ向けで、最初に約85MBを読み込みます。</span><br><span data-t="privacy">遊んだ記録は端末の中だけに残り、外へ送りません。解析や広告の仕組みも入れていません。</span><br><a href="Licenses/Demo-NOTICE.txt" target="_blank" rel="noopener" data-t="license">素材とライセンス</a></div><div id="error" role="alert"></div></div></main>
+<p id="turn" data-t="turn">スマホを横向きにすると、画面が大きくなります</p>
 <script>
 // ゲームの中と同じ決まり：日本語のブラウザは日本語、それ以外は英語で出す。
 const ja=(navigator.language||'ja').toLowerCase().startsWith('ja');
 const words=ja?{loading:'読み込み中…',failed:'読み込めませんでした',retry:'ゲームのファイルを読み込めませんでした。ページを開き直してください。'}:{
  title:'PatchWorkSecure Demo',scope:'April to June of the first year',start:'Click to load',sound:'Sound starts after you click',
  about:'A demo of a game in development, made for desktop browsers. It loads about 85 MB first.',privacy:'Your play record stays on this device and is never sent. No analytics or ads.',license:'Assets and licenses (Japanese)',
+ turn:'Rotate your phone for a larger view',
  loading:'Loading…',failed:'Could not load the game',retry:'The game files could not be loaded. Please reload the page.'};
 if(!ja){document.documentElement.lang='en';document.title=words.title;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=words[e.dataset.t];});}
 const canvas=document.getElementById('unity-canvas'),statusLine=document.getElementById('status'),errorLine=document.getElementById('error');
 // 画面の細かさに合わせて描く（1に固定すると、スマホと表示を拡大したPCで字がぼやける）。横は1920までに抑え、1より粗くはしない。
 const sharpness=()=>Math.max(1,Math.min(window.devicePixelRatio||1,2,1920/canvas.clientWidth));
+// 読み込みのどこで失敗しても、「読み込み中…」のまま残さず、開き直す案内を出す。
+const failed=e=>{document.getElementById('turn').style.display='none';document.getElementById('progress').hidden=true;statusLine.textContent=words.failed;errorLine.textContent=words.retry+(e?'\n'+String(e):'');};
 document.getElementById('start').addEventListener('click',function(){
  this.hidden=true;document.getElementById('progress').hidden=false;canvas.focus();
  statusLine.textContent=words.loading;
- const loader=document.createElement('script');loader.src='Build/3204833aa5cc40c68c263a05fa9ebcbf.loader.js';
- loader.onload=()=>createUnityInstance(canvas,{
-  dataUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.data.unityweb',frameworkUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.framework.js.unityweb',codeUrl:'Build/3204833aa5cc40c68c263a05fa9ebcbf.wasm.unityweb',
+ const loader=document.createElement('script');loader.src='Build/aefdd26ac5a9485296cf95c922a7924d.loader.js';
+ loader.onload=()=>{try{createUnityInstance(canvas,{
+  dataUrl:'Build/aefdd26ac5a9485296cf95c922a7924d.data.unityweb',frameworkUrl:'Build/aefdd26ac5a9485296cf95c922a7924d.framework.js.unityweb',codeUrl:'Build/aefdd26ac5a9485296cf95c922a7924d.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"DefaultCompany",productName:"PatchWorkSecure",productVersion:"0.16.0",
   devicePixelRatio:sharpness(),autoSyncPersistentDataPath:true
  },p=>document.getElementById('progress').value=p).then(instance=>{
   const fit=()=>{instance.Module.devicePixelRatio=sharpness();};fit();window.addEventListener('resize',fit);
   document.getElementById('loading').hidden=true;document.getElementById('loading').style.display='none';canvas.focus();
   window.addEventListener('pointerdown',()=>{canvas.focus();}, {passive:true});
- }).catch(e=>{statusLine.textContent=words.failed;errorLine.textContent=String(e);});
- loader.onerror=()=>{statusLine.textContent=words.failed;errorLine.textContent=words.retry;};
+ }).catch(failed);}catch(e){failed(e);}};
+ loader.onerror=()=>failed();
  document.body.appendChild(loader);
 });
 </script></body></html>
